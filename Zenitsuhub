@@ -1,0 +1,1514 @@
+_G.ZenitsuParts = _G.ZenitsuParts or {}
+_G.ZenitsuParts[1] = [[
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+
+local LocalPlayer = Players.LocalPlayer
+
+local ZENITSU_BG_IMAGE = ""
+local FORCE_BROOKHAVEN_LYRA = false
+local PLAY_INTRO_10S = true
+local AUTO_OPEN_ALL_GROUP_WINDOWS = false
+
+for _, name in ipairs({
+    "ZenitsuHubUI",
+    "BrookhavenLyraUI",
+    "ZenitsuIntroUI"
+}) do
+    if CoreGui:FindFirstChild(name) then
+        CoreGui[name]:Destroy()
+    end
+end
+
+for _, child in ipairs(CoreGui:GetChildren()) do
+    if string.sub(child.Name, 1, 13) == "ZenitsuGroup_" then
+        child:Destroy()
+    end
+end
+
+local THEMES = {
+    {
+        name = "1. Zenitsu Thunder",
+        BgDark = Color3.fromRGB(13, 14, 20),
+        PanelDark = Color3.fromRGB(20, 21, 30),
+        TopBar = Color3.fromRGB(25, 25, 35),
+        Accent = Color3.fromRGB(252, 200, 30),
+        ButtonBg = Color3.fromRGB(32, 33, 46),
+        TextLight = Color3.fromRGB(246, 247, 252),
+        TextDark = Color3.fromRGB(16, 16, 20),
+        OverlayDark = Color3.fromRGB(11, 12, 17)
+    },
+    {
+        name = "2. Voidla4 Eclipse",
+        BgDark = Color3.fromRGB(12, 10, 20),
+        PanelDark = Color3.fromRGB(19, 16, 30),
+        TopBar = Color3.fromRGB(24, 19, 38),
+        Accent = Color3.fromRGB(178, 92, 255),
+        ButtonBg = Color3.fromRGB(31, 26, 48),
+        TextLight = Color3.fromRGB(247, 244, 255),
+        TextDark = Color3.fromRGB(16, 12, 24),
+        OverlayDark = Color3.fromRGB(10, 8, 16)
+    },
+    {
+        name = "3. Crimson Demon",
+        BgDark = Color3.fromRGB(18, 11, 14),
+        PanelDark = Color3.fromRGB(27, 16, 20),
+        TopBar = Color3.fromRGB(34, 18, 24),
+        Accent = Color3.fromRGB(245, 58, 82),
+        ButtonBg = Color3.fromRGB(44, 24, 30),
+        TextLight = Color3.fromRGB(255, 245, 247),
+        TextDark = Color3.fromRGB(20, 10, 12),
+        OverlayDark = Color3.fromRGB(14, 8, 10)
+    },
+    {
+        name = "4. Cyber Voltage",
+        BgDark = Color3.fromRGB(10, 16, 24),
+        PanelDark = Color3.fromRGB(16, 24, 35),
+        TopBar = Color3.fromRGB(20, 31, 45),
+        Accent = Color3.fromRGB(38, 208, 255),
+        ButtonBg = Color3.fromRGB(24, 38, 56),
+        TextLight = Color3.fromRGB(242, 250, 255),
+        TextDark = Color3.fromRGB(10, 18, 26),
+        OverlayDark = Color3.fromRGB(8, 13, 20)
+    },
+    {
+        name = "5. Emerald Flash",
+        BgDark = Color3.fromRGB(10, 19, 16),
+        PanelDark = Color3.fromRGB(15, 28, 23),
+        TopBar = Color3.fromRGB(19, 36, 29),
+        Accent = Color3.fromRGB(46, 235, 142),
+        ButtonBg = Color3.fromRGB(24, 44, 36),
+        TextLight = Color3.fromRGB(242, 255, 248),
+        TextDark = Color3.fromRGB(10, 22, 16),
+        OverlayDark = Color3.fromRGB(8, 15, 12)
+    },
+    {
+        name = "6. Sakura Storm",
+        BgDark = Color3.fromRGB(20, 12, 18),
+        PanelDark = Color3.fromRGB(30, 18, 27),
+        TopBar = Color3.fromRGB(38, 22, 34),
+        Accent = Color3.fromRGB(255, 112, 188),
+        ButtonBg = Color3.fromRGB(48, 28, 42),
+        TextLight = Color3.fromRGB(255, 245, 251),
+        TextDark = Color3.fromRGB(24, 12, 20),
+        OverlayDark = Color3.fromRGB(16, 9, 14)
+    },
+    {
+        name = "7. Solar Flare",
+        BgDark = Color3.fromRGB(20, 14, 10),
+        PanelDark = Color3.fromRGB(30, 21, 15),
+        TopBar = Color3.fromRGB(38, 26, 18),
+        Accent = Color3.fromRGB(255, 136, 36),
+        ButtonBg = Color3.fromRGB(48, 33, 22),
+        TextLight = Color3.fromRGB(255, 248, 242),
+        TextDark = Color3.fromRGB(22, 14, 8),
+        OverlayDark = Color3.fromRGB(16, 11, 8)
+    },
+    {
+        name = "8. Arctic Frost",
+        BgDark = Color3.fromRGB(12, 18, 24),
+        PanelDark = Color3.fromRGB(18, 27, 36),
+        TopBar = Color3.fromRGB(23, 35, 46),
+        Accent = Color3.fromRGB(148, 226, 255),
+        ButtonBg = Color3.fromRGB(28, 42, 56),
+        TextLight = Color3.fromRGB(244, 251, 255),
+        TextDark = Color3.fromRGB(12, 20, 28),
+        OverlayDark = Color3.fromRGB(9, 14, 20)
+    },
+    {
+        name = "9. Toxic Venom",
+        BgDark = Color3.fromRGB(13, 18, 11),
+        PanelDark = Color3.fromRGB(20, 28, 16),
+        TopBar = Color3.fromRGB(25, 36, 20),
+        Accent = Color3.fromRGB(168, 255, 42),
+        ButtonBg = Color3.fromRGB(32, 44, 25),
+        TextLight = Color3.fromRGB(248, 255, 242),
+        TextDark = Color3.fromRGB(14, 20, 10),
+        OverlayDark = Color3.fromRGB(10, 14, 8)
+    },
+    {
+        name = "10. Royal Amethyst",
+        BgDark = Color3.fromRGB(15, 11, 24),
+        PanelDark = Color3.fromRGB(22, 16, 35),
+        TopBar = Color3.fromRGB(29, 21, 46),
+        Accent = Color3.fromRGB(196, 128, 255),
+        ButtonBg = Color3.fromRGB(37, 27, 58),
+        TextLight = Color3.fromRGB(249, 245, 255),
+        TextDark = Color3.fromRGB(18, 12, 28),
+        OverlayDark = Color3.fromRGB(12, 8, 20)
+    }
+}
+
+local currentThemeIndex = 1
+local ACTIVE_THEME = THEMES[currentThemeIndex]
+
+local LYRA_THEME = {
+    Bg = Color3.fromRGB(16, 17, 21),
+    Side = Color3.fromRGB(20, 21, 26),
+    Card = Color3.fromRGB(27, 28, 35),
+    Stroke = Color3.fromRGB(50, 52, 66),
+    White = Color3.fromRGB(242, 244, 248),
+    Muted = Color3.fromRGB(162, 166, 180)
+}
+
+local noclipEnabled = false
+local infJumpEnabled = false
+local flyEnabled = false
+local espEnabled = false
+local hitboxVisualEnabled = false
+local spinBotEnabled = false
+local clickTpEnabled = false
+local antiAfkEnabled = false
+local autoModeEnabled = false
+local autoBring99Enabled = false
+local killAimLockEnabled = false
+local killAimOrbitEnabled = false
+local killAimAutoClickEnabled = false
+local trollSpinBurstEnabled = false
+local trollOrbitChaosEnabled = false
+local trollDiscoLightingEnabled = false
+local followTarget = nil
+local selectedKillTarget = nil
+local isFrozen = false
+local jailPart = nil
+local savedCFrame = nil
+local flyBV = nil
+local flyBG = nil
+local bgTransparencyVal = 0.18
+local currentFov = 70
+local autoKeywords = {}
+local autoBringKeywords = {"log", "wood", "scrap", "metal", "coal", "meat", "food", "berry", "carrot", "chest", "fuel", "bandage", "flashlight", "sack", "pelt", "hide"}
+local orbitAngle = 0
+
+local function getRoot()
+    return LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+end
+
+local function getHum()
+    return LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+end
+
+local function setSpeed(val)
+    local hum = getHum()
+    if hum then hum.WalkSpeed = val end
+end
+
+local function setJump(val)
+    local hum = getHum()
+    if hum then hum.JumpPower = val end
+end
+
+local function teleportTo(cframe)
+    local root = getRoot()
+    if root then root.CFrame = cframe + Vector3.new(0, 3.5, 0) end
+end
+
+local function teleportSafeSky()
+    local root = getRoot()
+    if root then
+        root.CFrame = root.CFrame + Vector3.new(0, 90, 0)
+        return "Gökyüzü güvenliğine çıkıldı (+90y)"
+    end
+    return "Karakter bulunamadı"
+end
+
+local function isCharacterOrDescendant(obj)
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr.Character and (obj == plr.Character or obj:IsDescendantOf(plr.Character)) then
+            return true
+        end
+    end
+    return false
+end
+
+local function isTerrainOrWorldMap(obj)
+    if obj == Workspace.Terrain then return true end
+    local n = string.lower(obj.Name)
+    if n == "baseplate" or n == "terrain" or n == "map" or n == "forest" or n == "ground" or n == "floor" then
+        return true
+    end
+    return false
+end
+
+local function findNearestPart(keywords)
+    local root = getRoot()
+    if not root then return nil end
+    local bestPart, bestDist = nil, math.huge
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and not isCharacterOrDescendant(obj) and not isTerrainOrWorldMap(obj) then
+            local nameLower = string.lower(obj.Name)
+            for _, kw in ipairs(keywords) do
+                if string.find(nameLower, kw, 1, true) then
+                    local dist = (obj.Position - root.Position).Magnitude
+                    if dist < bestDist and dist > 2 then
+                        bestDist = dist
+                        bestPart = obj
+                    end
+                    break
+                end
+            end
+        end
+    end
+    return bestPart
+end
+
+local function teleportNearest(keywords)
+    local target = findNearestPart(keywords)
+    if target then
+        teleportTo(target.CFrame)
+        return "Gidildi: " .. target.Name
+    end
+    return "Hedef bulunamadı"
+end
+
+local function triggerNearestPrompt()
+    local root = getRoot()
+    if not root then return "Karakter bulunamadı" end
+    local count = 0
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("ProximityPrompt") and obj.Enabled then
+            local part = obj.Parent and obj.Parent:IsA("BasePart") and obj.Parent or nil
+            if part and (part.Position - root.Position).Magnitude <= 50 then
+                pcall(function()
+                    fireproximityprompt(obj)
+                end)
+                count = count + 1
+            end
+        end
+    end
+    return count > 0 and ("Tetiklendi: " .. tostring(count)) or "Yakında prompt yok"
+end
+
+local function getTargetAnchorCFrame(toCamp)
+    if toCamp then
+        local campPart = findNearestPart({"camp", "fire", "campfire", "hearth"})
+        if campPart then
+            return campPart.CFrame + Vector3.new(0, 3.5, 0)
+        end
+    end
+    local root = getRoot()
+    if root then
+        return root.CFrame * CFrame.new(0, 0.5, -5)
+    end
+    return nil
+end
+
+local function moveItemToAnchor(item, anchorCF, index)
+    local angle = (index * 0.65)
+    local radius = 2.2 + ((index % 5) * 1.1)
+    local dest = anchorCF * CFrame.new(math.cos(angle) * radius, (index % 3) * 0.6, math.sin(angle) * radius)
+
+    local ok = false
+    pcall(function()
+        if item:IsA("Model") then
+            if item.PrimaryPart and item.PrimaryPart.Anchored then
+                return
+            end
+            item:PivotTo(dest)
+            for _, d in ipairs(item:GetDescendants()) do
+                if d:IsA("BasePart") and not d.Anchored then
+                    d.AssemblyLinearVelocity = Vector3.zero
+                    d.AssemblyAngularVelocity = Vector3.zero
+                end
+            end
+            ok = true
+        elseif item:IsA("BasePart") then
+            if item.Anchored then return end
+            item.CFrame = dest
+            item.AssemblyLinearVelocity = Vector3.zero
+            item.AssemblyAngularVelocity = Vector3.zero
+            ok = true
+        end
+    end)
+    return ok
+end
+
+local function bringItemsByKeywords(keywords, toCamp, labelPrefix)
+    local anchorCF = getTargetAnchorCFrame(toCamp)
+    if not anchorCF then return "Karakter / Hedef konum yok" end
+
+    local candidates = {}
+    local seen = {}
+
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if not isCharacterOrDescendant(obj) and not isTerrainOrWorldMap(obj) then
+            local nameLower = string.lower(obj.Name)
+            local matched = (#keywords == 0)
+            if not matched then
+                for _, kw in ipairs(keywords) do
+                    if string.find(nameLower, kw, 1, true) then
+                        matched = true
+                        break
+                    end
+                end
+            end
+
+            if matched then
+                local targetEntity = nil
+                if obj:IsA("Model") and obj.PrimaryPart then
+                    targetEntity = obj
+                elseif obj:IsA("BasePart") and obj.Parent and obj.Parent:IsA("Model") and obj.Parent.PrimaryPart then
+                    targetEntity = obj.Parent
+                elseif obj:IsA("BasePart") then
+                    targetEntity = obj
+                end
+
+                if targetEntity and not seen[targetEntity] then
+                    seen[targetEntity] = true
+                    table.insert(candidates, targetEntity)
+                end
+            end
+        end
+    end
+
+    local movedCount = 0
+    for idx, entity in ipairs(candidates) do
+        if idx > 140 then break end
+        if moveItemToAnchor(entity, anchorCF, idx) then
+            movedCount = movedCount + 1
+        end
+    end
+
+    local whereText = toCamp and "Kamp Ateşine" or "Yanına"
+    return string.format("🌌 %s (%s): %d nesne çekildi", labelPrefix or "Void Bring", whereText, movedCount)
+end
+
+local function bringAll99ForestStuff(toCamp)
+    local all99Keywords = {
+        "log", "wood", "plank", "scrap", "metal", "bolt", "coal", "fuel",
+        "meat", "steak", "morsel", "berry", "carrot", "soup", "stew", "food",
+        "chest", "crate", "sack", "bag", "pelt", "hide", "fur", "wolf", "bunny",
+        "bandage", "med", "flashlight", "torch", "lantern", "axe", "hammer", "key", "coin", "gem"
+    }
+    return bringItemsByKeywords(all99Keywords, toCamp, "99 Gece Tüm Eşya")
+end
+]]
+print("Parça 1 hazır! Şimdi '2' yaz.")
+_G.ZenitsuParts = _G.ZenitsuParts or {}
+_G.ZenitsuParts[2] = [[
+local function getClosestPlayer(maxDist)
+    local root = getRoot()
+    if not root then return nil end
+
+    if selectedKillTarget and selectedKillTarget.Parent and selectedKillTarget.Character then
+        local tRoot = selectedKillTarget.Character:FindFirstChild("HumanoidRootPart")
+        local tHum = selectedKillTarget.Character:FindFirstChildOfClass("Humanoid")
+        if tRoot and tHum and tHum.Health > 0 then
+            return selectedKillTarget
+        end
+    end
+
+    local bestPlr, bestDist = nil, maxDist or math.huge
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            local tRoot = plr.Character:FindFirstChild("HumanoidRootPart")
+            local tHum = plr.Character:FindFirstChildOfClass("Humanoid")
+            if tRoot and tHum and tHum.Health > 0 then
+                local d = (tRoot.Position - root.Position).Magnitude
+                if d < bestDist then
+                    bestDist = d
+                    bestPlr = plr
+                end
+            end
+        end
+    end
+    return bestPlr
+end
+
+local function aimAtWorldPosition(pos)
+    local cam = Workspace.CurrentCamera
+    local root = getRoot()
+    if cam then
+        cam.CFrame = CFrame.lookAt(cam.CFrame.Position, pos)
+    end
+    if root then
+        local flatTarget = Vector3.new(pos.X, root.Position.Y, pos.Z)
+        root.CFrame = CFrame.lookAt(root.Position, flatTarget)
+    end
+end
+
+local function executeInstantStrike(targetPlr)
+    if not targetPlr or not targetPlr.Character then
+        return "Hedef oyuncu bulunamadı"
+    end
+    local tRoot = targetPlr.Character:FindFirstChild("HumanoidRootPart")
+    local myRoot = getRoot()
+    if not tRoot or not myRoot then
+        return "Konum alınamadı"
+    end
+
+    myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 3.2)
+    aimAtWorldPosition(tRoot.Position)
+
+    local char = LocalPlayer.Character
+    if char then
+        local tool = char:FindFirstChildOfClass("Tool")
+        if tool then
+            pcall(function()
+                tool:Activate()
+            end)
+        end
+    end
+
+    triggerNearestPrompt()
+    return "⚔️ Vuruş uygulandı: " .. targetPlr.DisplayName
+end
+
+local function setFly(state)
+    flyEnabled = state
+    local root = getRoot()
+    if not root then return "Karakter bulunamadı" end
+
+    if flyEnabled then
+        if flyBV then flyBV:Destroy() end
+        if flyBG then flyBG:Destroy() end
+        flyBV = Instance.new("BodyVelocity")
+        flyBV.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+        flyBV.Velocity = Vector3.zero
+        flyBV.Parent = root
+
+        flyBG = Instance.new("BodyGyro")
+        flyBG.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
+        flyBG.P = 1e4
+        flyBG.CFrame = root.CFrame
+        flyBG.Parent = root
+        return "🕊️ Fly: AÇIK"
+    else
+        if flyBV then flyBV:Destroy(); flyBV = nil end
+        if flyBG then flyBG:Destroy(); flyBG = nil end
+        return "🕊️ Fly: KAPALI"
+    end
+end
+
+local function toggleESP()
+    espEnabled = not espEnabled
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            local existing = plr.Character:FindFirstChild("ZenitsuESP")
+            if espEnabled and not existing then
+                local hl = Instance.new("Highlight")
+                hl.Name = "ZenitsuESP"
+                hl.FillColor = ACTIVE_THEME.Accent
+                hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                hl.FillTransparency = 0.5
+                hl.OutlineTransparency = 0.1
+                hl.Parent = plr.Character
+            elseif not espEnabled and existing then
+                existing:Destroy()
+            end
+        end
+    end
+    return espEnabled and "👁️ ESP: AÇIK" or "👁️ ESP: KAPALI"
+end
+
+local function toggleHitboxVisual()
+    hitboxVisualEnabled = not hitboxVisualEnabled
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            local root = plr.Character:FindFirstChild("HumanoidRootPart")
+            if root then
+                local existing = root:FindFirstChild("ZenitsuHitbox")
+                if hitboxVisualEnabled and not existing then
+                    local box = Instance.new("SelectionBox")
+                    box.Name = "ZenitsuHitbox"
+                    box.Adornee = root
+                    box.Color3 = ACTIVE_THEME.Accent
+                    box.LineThickness = 0.05
+                    box.Parent = root
+                elseif not hitboxVisualEnabled and existing then
+                    existing:Destroy()
+                end
+            end
+        end
+    end
+    return hitboxVisualEnabled and "📦 Hitbox Kutu: AÇIK" or "📦 Hitbox Kutu: KAPALI"
+end
+
+local function setFullBright()
+    Lighting.Brightness = 2.5
+    Lighting.ClockTime = 14
+    Lighting.FogEnd = 100000
+    Lighting.GlobalShadows = false
+    return "☀️ FullBright aktif"
+end
+
+local function setNightAtmosphere()
+    Lighting.ClockTime = 0
+    Lighting.Brightness = 0.45
+    Lighting.FogEnd = 220
+    return "🌙 Gece atmosferi aktif"
+end
+
+local function doFlingImpulse()
+    local root = getRoot()
+    if not root then return "Karakter bulunamadı" end
+    root.AssemblyLinearVelocity = root.CFrame.LookVector * 125 + Vector3.new(0, 70, 0)
+    return "💥 Fling itişi uygulandı"
+end
+
+local function doMegaShockJump()
+    local hum = getHum()
+    local root = getRoot()
+    if not hum or not root then return "Karakter bulunamadı" end
+    hum.JumpPower = 140
+    hum:ChangeState(Enum.HumanoidStateType.Jumping)
+    root.AssemblyLinearVelocity = root.AssemblyLinearVelocity + Vector3.new(0, 95, 0)
+    return "🦘 Mega şok sıçrama"
+end
+
+local function spawnTempBarrier()
+    local root = getRoot()
+    if not root then return "Karakter bulunamadı" end
+    local wall = Instance.new("Part")
+    wall.Name = "ZenitsuBarrier"
+    wall.Size = Vector3.new(12, 8, 1.5)
+    wall.CFrame = root.CFrame * CFrame.new(0, 2, -6)
+    wall.Anchored = true
+    wall.Material = Enum.Material.Neon
+    wall.Color = ACTIVE_THEME.Accent
+    wall.Transparency = 0.35
+    wall.Parent = Workspace
+    task.delay(10, function()
+        if wall and wall.Parent then wall:Destroy() end
+    end)
+    return "🧱 Geçici bariyer kuruldu (10s)"
+end
+
+local function doScreenShakePulse()
+    local cam = Workspace.CurrentCamera
+    if not cam then return "Kamera bulunamadı" end
+    task.spawn(function()
+        for _ = 1, 14 do
+            local rx = math.rad(math.random(-5, 5))
+            local ry = math.rad(math.random(-5, 5))
+            local rz = math.rad(math.random(-7, 7))
+            cam.CFrame = cam.CFrame * CFrame.Angles(rx, ry, rz)
+            task.wait(0.03)
+        end
+    end)
+    return "🎥 Kamera sarsıntısı tetiklendi"
+end
+
+LocalPlayer.Idled:Connect(function()
+    if antiAfkEnabled then
+        local cam = Workspace.CurrentCamera
+        if cam then
+            cam.CFrame = cam.CFrame * CFrame.Angles(0, 0.0002, 0)
+        end
+    end
+end)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if clickTpEnabled and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+        local mouse = LocalPlayer:GetMouse()
+        if mouse and mouse.Hit then
+            teleportTo(mouse.Hit)
+        end
+    end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+    if infJumpEnabled then
+        local hum = getHum()
+        if hum then
+            hum:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+RunService.Stepped:Connect(function()
+    if noclipEnabled and LocalPlayer.Character then
+        for _, obj in ipairs(LocalPlayer.Character:GetDescendants()) do
+            if obj:IsA("BasePart") then
+                obj.CanCollide = false
+            end
+        end
+    end
+end)
+
+local lastAutoTick = 0
+local lastAimTick = 0
+local lastDiscoTick = 0
+local lastBring99Tick = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    orbitAngle = orbitAngle + (5.5 * dt)
+
+    if autoBring99Enabled and (os.clock() - lastBring99Tick) >= 1.8 then
+        lastBring99Tick = os.clock()
+        bringItemsByKeywords(autoBringKeywords, false, "Oto-99 Bring")
+    end
+
+    if autoModeEnabled and #autoKeywords > 0 and (os.clock() - lastAutoTick) >= 1.1 then
+        lastAutoTick = os.clock()
+        local p = findNearestPart(autoKeywords)
+        if p then
+            teleportTo(p.CFrame)
+            triggerNearestPrompt()
+        end
+    end
+
+    if (spinBotEnabled or trollSpinBurstEnabled) then
+        local root = getRoot()
+        if root then
+            local speedDeg = trollSpinBurstEnabled and 1800 or 900
+            root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(speedDeg * dt), 0)
+        end
+    end
+
+    if killAimLockEnabled or killAimOrbitEnabled or killAimAutoClickEnabled or trollOrbitChaosEnabled then
+        local target = getClosestPlayer()
+        local tRoot = target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+        local myRoot = getRoot()
+        if tRoot and myRoot then
+            if killAimOrbitEnabled or trollOrbitChaosEnabled then
+                local radius = trollOrbitChaosEnabled and 5.5 or 4.2
+                local ox = math.cos(orbitAngle) * radius
+                local oz = math.sin(orbitAngle) * radius
+                local oy = trollOrbitChaosEnabled and (math.sin(orbitAngle * 2) * 1.5 + 0.8) or 0.5
+                local orbitPos = tRoot.Position + Vector3.new(ox, oy, oz)
+                myRoot.CFrame = CFrame.new(orbitPos, tRoot.Position)
+            end
+
+            if killAimLockEnabled or killAimOrbitEnabled or killAimAutoClickEnabled then
+                aimAtWorldPosition(tRoot.Position)
+            end
+
+            if killAimAutoClickEnabled and (os.clock() - lastAimTick) >= 0.25 then
+                lastAimTick = os.clock()
+                local char = LocalPlayer.Character
+                local tool = char and char:FindFirstChildOfClass("Tool")
+                if tool then
+                    pcall(function()
+                        tool:Activate()
+                    end)
+                end
+            end
+        end
+    end
+
+    if trollDiscoLightingEnabled and (os.clock() - lastDiscoTick) >= 0.2 then
+        lastDiscoTick = os.clock()
+        Lighting.Ambient = Color3.fromRGB(math.random(30, 255), math.random(30, 255), math.random(30, 255))
+        Lighting.OutdoorAmbient = Color3.fromRGB(math.random(30, 255), math.random(30, 255), math.random(30, 255))
+    end
+
+    if followTarget and followTarget.Parent and followTarget.Character then
+        local tRoot = followTarget.Character:FindFirstChild("HumanoidRootPart")
+        local myRoot = getRoot()
+        if tRoot and myRoot then
+            myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 4)
+        end
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if flyEnabled and flyBV and flyBG then
+        local root = getRoot()
+        local hum = getHum()
+        local cam = Workspace.CurrentCamera
+        if root and hum and cam then
+            flyBG.CFrame = cam.CFrame
+            local moveDir = hum.MoveDirection
+            local vertical = 0
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then vertical = vertical + 48 end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then vertical = vertical - 48 end
+            flyBV.Velocity = (moveDir * 58) + Vector3.new(0, vertical, 0)
+        end
+    end
+end)
+
+local openBrookhavenLyra = nil
+do
+    local lyraGui = Instance.new("ScreenGui")
+    lyraGui.Name = "BrookhavenLyraUI"
+    lyraGui.ResetOnSpawn = false
+    lyraGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    lyraGui.Enabled = false
+    lyraGui.Parent = CoreGui
+
+    local mainFrame = Instance.new("Frame")
+    mainFrame.Name = "LyraMain"
+    mainFrame.Size = UDim2.new(0, 450, 0, 270)
+    mainFrame.Position = UDim2.new(0.5, -225, 0.5, -135)
+    mainFrame.BackgroundColor3 = LYRA_THEME.Bg
+    mainFrame.BorderSizePixel = 0
+    mainFrame.Active = true
+    mainFrame.Draggable = true
+    mainFrame.Parent = lyraGui
+    Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 10)
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = LYRA_THEME.Stroke
+    stroke.Thickness = 1.2
+    stroke.Parent = mainFrame
+
+    local topBar = Instance.new("Frame")
+    topBar.Size = UDim2.new(1, 0, 0, 38)
+    topBar.BackgroundColor3 = LYRA_THEME.Side
+    topBar.BorderSizePixel = 0
+    topBar.Parent = mainFrame
+    Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 10)
+
+    local titleLbl = Instance.new("TextLabel")
+    titleLbl.Size = UDim2.new(1, -80, 1, 0)
+    titleLbl.Position = UDim2.new(0, 12, 0, 0)
+    titleLbl.BackgroundTransparency = 1
+    titleLbl.Text = "LYRA HUB | ADMIN (by KAYRUS999)"
+    titleLbl.TextColor3 = LYRA_THEME.White
+    titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+    titleLbl.Font = Enum.Font.GothamBold
+    titleLbl.TextSize = 12
+    titleLbl.Parent = topBar
+
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Size = UDim2.new(0, 28, 0, 24)
+    closeBtn.Position = UDim2.new(1, -36, 0, 7)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(195, 55, 65)
+    closeBtn.Text = "×"
+    closeBtn.TextColor3 = LYRA_THEME.White
+    closeBtn.Font = Enum.Font.GothamBold
+    closeBtn.TextSize = 14
+    closeBtn.Parent = topBar
+    Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+    closeBtn.MouseButton1Click:Connect(function()
+        lyraGui.Enabled = false
+    end)
+
+    local cmdScroll = Instance.new("ScrollingFrame")
+    cmdScroll.Size = UDim2.new(1, -16, 1, -46)
+    cmdScroll.Position = UDim2.new(0, 8, 0, 42)
+    cmdScroll.BackgroundTransparency = 1
+    cmdScroll.ScrollBarThickness = 3
+    cmdScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    cmdScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    cmdScroll.Parent = mainFrame
+
+    local cmdList = Instance.new("UIListLayout")
+    cmdList.Padding = UDim.new(0, 6)
+    cmdList.Parent = cmdScroll
+
+    local lyraCmds = {
+        {"❄️ /freeze (Dondur)", function()
+            isFrozen = true
+            local r = getRoot()
+            if r then r.Anchored = true end
+            setSpeed(0)
+            return "❄️ Frozen aktif"
+        end},
+        {"🔥 /unfreeze (Çöz)", function()
+            isFrozen = false
+            local r = getRoot()
+            if r then r.Anchored = false end
+            setSpeed(16)
+            return "🔥 Unfrozen aktif"
+        end},
+        {"📍 Merkez Spawn TP", function() teleportTo(CFrame.new(-7, 4, 2)); return "📍 Merkez Spawn" end},
+        {"🏥 Hastane TP", function() teleportTo(CFrame.new(-275, 4, 95)); return "🏥 Hastane" end},
+        {"⚡ /speed 40", function() setSpeed(40); return "⚡ Hız 40" end}
+    }
+
+    for _, item in ipairs(lyraCmds) do
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(1, 0, 0, 32)
+        btn.BackgroundColor3 = LYRA_THEME.Card
+        btn.Text = item[1]
+        btn.TextColor3 = LYRA_THEME.White
+        btn.Font = Enum.Font.GothamSemibold
+        btn.TextSize = 12
+        btn.Parent = cmdScroll
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+        btn.MouseButton1Click:Connect(function()
+            local res = item[2]()
+            if type(res) == "string" then btn.Text = res end
+        end)
+    end
+
+    openBrookhavenLyra = function()
+        lyraGui.Enabled = true
+    end
+end
+
+local GAMES_DATA = {
+    {id = 1, name = "Brookhaven RP", tag = "🏡", keywords = {"house", "spawn", "bank"}, speed = 38, jump = 70},
+    {id = 2, name = "Blox Fruits", tag = "🏴‍☠️", keywords = {"fruit", "chest", "island"}, speed = 55, jump = 85},
+    {id = 3, name = "Steal a Brainrot", tag = "🧠", keywords = {"brainrot", "base", "plot"}, speed = 50, jump = 80},
+    {id = 4, name = "Steal an Egg", tag = "🥚", keywords = {"egg", "nest", "base"}, speed = 42, jump = 75},
+    {id = 5, name = "Evade", tag = "🏃", keywords = {"spawn", "safe", "pad"}, speed = 32, jump = 76},
+    {id = 6, name = "Murder Mystery 2", tag = "🔪", keywords = {"coin", "gun", "drop"}, speed = 28, jump = 65},
+    {id = 7, name = "Adopt Me!", tag = "🐾", keywords = {"nursery", "school", "spawn"}, speed = 35, jump = 70},
+    {id = 8, name = "99 Nights in the Forest", tag = "🌲", keywords = {"camp", "fire", "wood"}, speed = 34, jump = 72},
+    {id = 9, name = "Grow a Garden", tag = "🌱", keywords = {"garden", "plot", "seed"}, speed = 36, jump = 70},
+    {id = 10, name = "Dress to Impress", tag = "👗", keywords = {"cash", "money", "star"}, speed = 32, jump = 65},
+    {id = 11, name = "The Strongest Battlegrounds", tag = "🥊", keywords = {"arena", "spawn", "center"}, speed = 30, jump = 75},
+    {id = 12, name = "Jujutsu Shenanigans", tag = "🌀", keywords = {"spawn", "arcade", "subway"}, speed = 30, jump = 75},
+    {id = 13, name = "Tower of Hell", tag = "🗼", keywords = {"finish", "portal", "top"}, speed = 24, jump = 85},
+    {id = 14, name = "Doors", tag = "🚪", keywords = {"key", "door", "lever"}, speed = 24, jump = 60},
+    {id = 15, name = "Natural Disaster Survival", tag = "🌪️", keywords = {"spawn", "tower", "safe"}, speed = 32, jump = 75},
+    {id = 16, name = "Murderers VS Sheriffs Duels", tag = "🔫", keywords = {"spawn", "arena", "map"}, speed = 26, jump = 68},
+    {id = 17, name = "Arsenal", tag = "🎯", keywords = {"spawn", "crate", "ammo"}, speed = 28, jump = 70},
+    {id = 18, name = "BedWars", tag = "🛏️", keywords = {"generator", "diamond", "bed"}, speed = 26, jump = 72},
+    {id = 19, name = "Pet Simulator 99", tag = "🐶", keywords = {"chest", "coin", "egg"}, speed = 45, jump = 75},
+    {id = 20, name = "Bee Swarm Simulator", tag = "🐝", keywords = {"hive", "field", "token"}, speed = 42, jump = 75},
+    {id = 21, name = "Fisch", tag = "🎣", keywords = {"dock", "merchant", "boat"}, speed = 35, jump = 70},
+    {id = 22, name = "Plants vs. Brainrots", tag = "🌻", keywords = {"plant", "brainrot", "base"}, speed = 40, jump = 72},
+    {id = 23, name = "Blade Ball", tag = "⚔️", keywords = {"arena", "spawn", "ball"}, speed = 32, jump = 72},
+    {id = 24, name = "Rivals", tag = "💥", keywords = {"spawn", "arena", "point"}, speed = 26, jump = 68},
+    {id = 25, name = "Jailbreak", tag = "🚓", keywords = {"bank", "jewelry", "vault"}, speed = 35, jump = 75},
+    {id = 26, name = "Welcome to Bloxburg", tag = "🏠", keywords = {"pizza", "burger", "market"}, speed = 35, jump = 70},
+    {id = 27, name = "Royale High", tag = "👑", keywords = {"diamond", "gem", "spawn"}, speed = 35, jump = 78},
+    {id = 28, name = "Piggy", tag = "🐷", keywords = {"key", "exit", "door"}, speed = 26, jump = 65},
+    {id = 29, name = "The Mimic", tag = "👹", keywords = {"door", "key", "lantern"}, speed = 26, jump = 65},
+    {id = 30, name = "Anime Defenders", tag = "🛡️", keywords = {"summon", "play", "spawn"}, speed = 40, jump = 72},
+    {id = 31, name = "Slap Battles", tag = "🖐️", keywords = {"portal", "arena", "slapple"}, speed = 30, jump = 75},
+    {id = 32, name = "Build A Boat For Treasure", tag = "🚢", keywords = {"chest", "treasure", "stage"}, speed = 35, jump = 72}
+}
+
+local function build40FeaturesForGame(gameInfo)
+    local gName = gameInfo.name
+    local gKw = gameInfo.keywords
+    local gSpd = gameInfo.speed
+    local gJmp = gameInfo.jump
+
+    return {
+        {"01. ⚡ Hız Ayarla (" .. tostring(gSpd) .. ")", function() setSpeed(gSpd); return "⚡ Hız: " .. tostring(gSpd) end},
+        {"02. 🚀 Turbo Hız (85)", function() setSpeed(85); return "🚀 Hız: 85" end},
+        {"03. ↺ Normal Hız (16)", function() setSpeed(16); return "↺ Hız: 16" end},
+        {"04. 🦘 Zıplama Ayarla (" .. tostring(gJmp) .. ")", function() setJump(gJmp); return "🦘 Jump: " .. tostring(gJmp) end},
+        {"05. 🌕 Mega Zıplama (135)", function() setJump(135); return "🌕 Jump: 135" end},
+        {"06. 🕊️ Fly Modu Aç/Kapat", function() return setFly(not flyEnabled) end},
+        {"07. 🌀 Noclip Aç/Kapat", function() noclipEnabled = not noclipEnabled; return "🌀 Noclip: " .. (noclipEnabled and "AÇIK" or "KAPALI") end},
+        {"08. ⚡ Sonsuz Zıplama", function() infJumpEnabled = not infJumpEnabled; return "⚡ InfJump: " .. (infJumpEnabled and "AÇIK" or "KAPALI") end},
+        {"09. 🖱️ Click TP Aç/Kapat", function() clickTpEnabled = not clickTpEnabled; return "🖱️ ClickTP: " .. (clickTpEnabled and "AÇIK" or "KAPALI") end},
+        {"10. 🛡️ Anti-AFK Koruması", function() antiAfkEnabled = not antiAfkEnabled; return "🛡️ Anti-AFK: " .. (antiAfkEnabled and "AÇIK" or "KAPALI") end},
+        {"11. 🌌 99 Gece Her Şeyi Çek", function() return bringAll99ForestStuff(false) end},
+        {"12. 🔥 99 Gece Kamp Ateşine Çek", function() return bringAll99ForestStuff(true) end},
+        {"13. 🪵 Odun & Scrap Yanına Çek", function() return bringItemsByKeywords({"log", "wood", "scrap", "metal", "coal"}, false, "Odun/Scrap") end},
+        {"14. 🍖 Yiyecek & Sandık Çek", function() return bringItemsByKeywords({"meat", "berry", "carrot", "chest", "sack"}, false, "Yiyecek/Sandık") end},
+        {"15. 🔄 99 Gece Oto-Bring", function() autoBring99Enabled = not autoBring99Enabled; return "🔄 Oto-Bring: " .. (autoBring99Enabled and "AÇIK" or "KAPALI") end},
+        {"16. 🤖 " .. gName .. " Oto-Mod", function() autoModeEnabled = not autoModeEnabled; autoKeywords = autoModeEnabled and gKw or {}; return "🤖 Oto-Mod: " .. (autoModeEnabled and "AÇIK" or "KAPALI") end},
+        {"17. 🎯 En Yakın Hedefe Git", function() return teleportNearest(gKw) end},
+        {"18. 🔘 Yakın Prompt Tetikle", function() return triggerNearestPrompt() end},
+        {"19. ☁️ Gökyüzü Güvenliği (+90y)", function() return teleportSafeSky() end},
+        {"20. 📌 Konum Kaydet / Git", function()
+            if not savedCFrame then
+                local r = getRoot()
+                if r then savedCFrame = r.CFrame; return "📌 Konum kaydedildi" end
+                return "Karakter yok"
+            else
+                teleportTo(savedCFrame)
+                return "📍 Kayıtlı konuma gidildi"
+            end
+        end},
+        {"21. 🎯 Kill Aim Kilit", function() killAimLockEnabled = not killAimLockEnabled; return "🎯 Aim Kilit: " .. (killAimLockEnabled and "AÇIK" or "KAPALI") end},
+        {"22. 🌪️ Kill Aim Orbit", function() killAimOrbitEnabled = not killAimOrbitEnabled; return "🌪️ Aim Orbit: " .. (killAimOrbitEnabled and "AÇIK" or "KAPALI") end},
+        {"23. ⚔️ Tek Vuruş Darbesi", function() return executeInstantStrike(getClosestPlayer()) end},
+        {"24. 🖱️ Aim Oto-Vuruş", function() killAimAutoClickEnabled = not killAimAutoClickEnabled; return "🖱️ Oto-Vuruş: " .. (killAimAutoClickEnabled and "AÇIK" or "KAPALI") end},
+        {"25. 📍 En Yakın Rakibe TP", function()
+            local p = getClosestPlayer()
+            if p and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                teleportTo(p.Character.HumanoidRootPart.CFrame)
+                return "📍 Rakibe gidildi: " .. p.DisplayName
+            end
+            return "Rakip bulunamadı"
+        end},
+        {"26. 👁️ Hedefe Bakış Kilidi", function()
+            local p = getClosestPlayer()
+            if p and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                aimAtWorldPosition(p.Character.HumanoidRootPart.Position)
+                return "👁️ Hedefe bakıldı: " .. p.DisplayName
+            end
+            return "Hedef bulunamadı"
+        end},
+        {"27. 📦 Hitbox Kutu Görünümü", function() return toggleHitboxVisual() end},
+        {"28. 👁️ Oyuncu ESP Aç/Kapat", function() return toggleESP() end},
+        {"29. 🔄 Hedef Seçimini Sıfırla", function() selectedKillTarget = nil; return "🔄 Hedef: Otomatik En Yakın" end},
+        {"30. 🛑 Tüm Kill Aim'i Kapat", function()
+            killAimLockEnabled = false; killAimOrbitEnabled = false; killAimAutoClickEnabled = false; selectedKillTarget = nil
+            return "🛑 Kill Aim kapatıldı"
+        end},
+        {"31. 🌀 Troll SpinBot", function() spinBotEnabled = not spinBotEnabled; return "🌀 SpinBot: " .. (spinBotEnabled and "AÇIK" or "KAPALI") end},
+        {"32. 🚀 Troll Turbo Spin", function() trollSpinBurstEnabled = not trollSpinBurstEnabled; return "🚀 Turbo Spin: " .. (trollSpinBurstEnabled and "AÇIK" or "KAPALI") end},
+        {"33. 💥 Troll Fling İtişi", function() return doFlingImpulse() end},
+        {"34. 🦘 Troll Mega Şok", function() return doMegaShockJump() end},
+        {"35. 🧱 Troll Neon Bariyer", function() return spawnTempBarrier() end},
+        {"36. 🪐 Troll Kaos Orbit", function() trollOrbitChaosEnabled = not trollOrbitChaosEnabled; return "🪐 Kaos Orbit: " .. (trollOrbitChaosEnabled and "AÇIK" or "KAPALI") end},
+        {"37. 🌈 Troll Disko Işık", function() trollDiscoLightingEnabled = not trollDiscoLightingEnabled; return "🌈 Disko: " .. (trollDiscoLightingEnabled and "AÇIK" or "KAPALI") end},
+        {"38. 🎥 Troll Kamera Sarsıntı", function() return doScreenShakePulse() end},
+        {"39. ☀️ Görsel FullBright", function() return setFullBright() end},
+        {"40. 🌙 Görsel Gece Modu", function() return setNightAtmosphere() end}
+    }
+end
+]]
+print("Parça 2 hazır! Şimdi '3' yaz.")
+_G.ZenitsuParts = _G.ZenitsuParts or {}
+_G.ZenitsuParts[3] = [[
+local uiRefs = {
+    frames = {},
+    topBars = {},
+    titles = {},
+    buttons = {},
+    strokes = {}
+}
+
+local groupWindows = {}
+local tabButtons = {}
+local pages = {}
+local activeTabName = "99 Gece"
+
+local function registerFrame(obj) table.insert(uiRefs.frames, obj); return obj end
+local function registerTopBar(obj) table.insert(uiRefs.topBars, obj); return obj end
+local function registerTitle(obj) table.insert(uiRefs.titles, obj); return obj end
+local function registerButton(obj) table.insert(uiRefs.buttons, obj); return obj end
+local function registerStroke(obj) table.insert(uiRefs.strokes, obj); return obj end
+
+local function applyThemeByIndex(idx)
+    if not THEMES[idx] then return end
+    currentThemeIndex = idx
+    ACTIVE_THEME = THEMES[idx]
+
+    for _, f in ipairs(uiRefs.frames) do
+        if f and f.Parent then f.BackgroundColor3 = ACTIVE_THEME.BgDark end
+    end
+    for _, tb in ipairs(uiRefs.topBars) do
+        if tb and tb.Parent then tb.BackgroundColor3 = ACTIVE_THEME.TopBar end
+    end
+    for _, tl in ipairs(uiRefs.titles) do
+        if tl and tl.Parent then tl.TextColor3 = ACTIVE_THEME.Accent end
+    end
+    for _, st in ipairs(uiRefs.strokes) do
+        if st and st.Parent then st.Color = ACTIVE_THEME.Accent end
+    end
+    for _, btn in ipairs(uiRefs.buttons) do
+        if btn and btn.Parent then
+            btn.BackgroundColor3 = ACTIVE_THEME.ButtonBg
+            btn.TextColor3 = ACTIVE_THEME.TextLight
+        end
+    end
+
+    for tName, tBtn in pairs(tabButtons) do
+        if tBtn and tBtn.Parent then
+            local selected = (tName == activeTabName)
+            tBtn.BackgroundColor3 = selected and ACTIVE_THEME.Accent or ACTIVE_THEME.ButtonBg
+            tBtn.TextColor3 = selected and ACTIVE_THEME.TextDark or ACTIVE_THEME.TextLight
+        end
+    end
+end
+
+local function createGroupWindow(key, titleText, pos, initiallyVisible)
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "ZenitsuGroup_" .. key
+    gui.ResetOnSpawn = false
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    gui.Enabled = initiallyVisible and true or false
+    gui.Parent = CoreGui
+
+    local frame = registerFrame(Instance.new("Frame"))
+    frame.Name = "GroupFrame"
+    frame.Size = UDim2.new(0, 215, 0, 225)
+    frame.Position = pos
+    frame.BackgroundColor3 = ACTIVE_THEME.BgDark
+    frame.BorderSizePixel = 0
+    frame.Active = true
+    frame.Draggable = true
+    frame.Parent = gui
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+    registerStroke(Instance.new("UIStroke", frame)).Color = ACTIVE_THEME.Accent
+
+    local top = registerTopBar(Instance.new("Frame"))
+    top.Size = UDim2.new(1, 0, 0, 32)
+    top.BackgroundColor3 = ACTIVE_THEME.TopBar
+    top.BorderSizePixel = 0
+    top.Parent = frame
+    Instance.new("UICorner", top).CornerRadius = UDim.new(0, 10)
+
+    local title = registerTitle(Instance.new("TextLabel"))
+    title.Size = UDim2.new(1, -36, 1, 0)
+    title.Position = UDim2.new(0, 10, 0, 0)
+    title.BackgroundTransparency = 1
+    title.Text = titleText
+    title.TextColor3 = ACTIVE_THEME.Accent
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 11
+    title.Parent = top
+
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Size = UDim2.new(0, 22, 0, 20)
+    closeBtn.Position = UDim2.new(1, -27, 0, 6)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(195, 55, 65)
+    closeBtn.Text = "×"
+    closeBtn.TextColor3 = ACTIVE_THEME.TextLight
+    closeBtn.Font = Enum.Font.GothamBold
+    closeBtn.TextSize = 13
+    closeBtn.Parent = top
+    Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 5)
+    closeBtn.MouseButton1Click:Connect(function()
+        gui.Enabled = false
+    end)
+
+    local scroll = Instance.new("ScrollingFrame")
+    scroll.Size = UDim2.new(1, -10, 1, -38)
+    scroll.Position = UDim2.new(0, 5, 0, 35)
+    scroll.BackgroundTransparency = 1
+    scroll.ScrollBarThickness = 3
+    scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    scroll.Parent = frame
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 5)
+    layout.Parent = scroll
+
+    local winObj = {
+        gui = gui,
+        open = function() gui.Enabled = true end,
+        close = function() gui.Enabled = false end,
+        addButton = function(text, callback)
+            local btn = registerButton(Instance.new("TextButton"))
+            btn.Size = UDim2.new(1, -2, 0, 28)
+            btn.BackgroundColor3 = ACTIVE_THEME.ButtonBg
+            btn.Text = text
+            btn.TextColor3 = ACTIVE_THEME.TextLight
+            btn.Font = Enum.Font.GothamSemibold
+            btn.TextSize = 11
+            btn.Parent = scroll
+            Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+            btn.MouseButton1Click:Connect(function()
+                local res = callback()
+                if type(res) == "string" then btn.Text = res end
+            end)
+            return btn
+        end
+    }
+
+    groupWindows[key] = winObj
+    return winObj
+end
+
+local mainGui = Instance.new("ScreenGui")
+mainGui.Name = "ZenitsuHubUI"
+mainGui.ResetOnSpawn = false
+mainGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+mainGui.Enabled = false
+mainGui.Parent = CoreGui
+
+local mainFrame = registerFrame(Instance.new("Frame"))
+mainFrame.Name = "MainHubFrame"
+mainFrame.Size = UDim2.new(0, 480, 0, 345)
+mainFrame.Position = UDim2.new(0.5, -240, 0.5, -172)
+mainFrame.BackgroundColor3 = ACTIVE_THEME.BgDark
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = mainGui
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 10)
+registerStroke(Instance.new("UIStroke", mainFrame)).Color = ACTIVE_THEME.Accent
+
+if ZENITSU_BG_IMAGE ~= "" then
+    local bgImg = Instance.new("ImageLabel")
+    bgImg.Size = UDim2.new(1, 0, 1, 0)
+    bgImg.BackgroundTransparency = 1
+    bgImg.Image = ZENITSU_BG_IMAGE
+    bgImg.ImageTransparency = bgTransparencyVal
+    bgImg.ScaleType = Enum.ScaleType.Crop
+    bgImg.ZIndex = 0
+    bgImg.Parent = mainFrame
+    Instance.new("UICorner", bgImg).CornerRadius = UDim.new(0, 10)
+end
+
+local headerBar = registerTopBar(Instance.new("Frame"))
+headerBar.Size = UDim2.new(1, 0, 0, 38)
+headerBar.BackgroundColor3 = ACTIVE_THEME.TopBar
+headerBar.BorderSizePixel = 0
+headerBar.Parent = mainFrame
+Instance.new("UICorner", headerBar).CornerRadius = UDim.new(0, 10)
+
+local headerTitle = registerTitle(Instance.new("TextLabel"))
+headerTitle.Size = UDim2.new(1, -70, 1, 0)
+headerTitle.Position = UDim2.new(0, 12, 0, 0)
+headerTitle.BackgroundTransparency = 1
+headerTitle.Text = "⚡ ZENITSU HUB v6.5 | Yapımcı: voidla4"
+headerTitle.TextColor3 = ACTIVE_THEME.Accent
+headerTitle.TextXAlignment = Enum.TextXAlignment.Left
+headerTitle.Font = Enum.Font.GothamBold
+headerTitle.TextSize = 12
+headerTitle.Parent = headerBar
+
+local closeMainBtn = Instance.new("TextButton")
+closeMainBtn.Size = UDim2.new(0, 26, 0, 24)
+closeMainBtn.Position = UDim2.new(1, -34, 0, 7)
+closeMainBtn.BackgroundColor3 = Color3.fromRGB(195, 55, 65)
+closeMainBtn.Text = "X"
+closeMainBtn.TextColor3 = ACTIVE_THEME.TextLight
+closeMainBtn.Font = Enum.Font.GothamBold
+closeMainBtn.TextSize = 12
+closeMainBtn.Parent = headerBar
+Instance.new("UICorner", closeMainBtn).CornerRadius = UDim.new(0, 6)
+closeMainBtn.MouseButton1Click:Connect(function()
+    autoBring99Enabled = false
+    autoModeEnabled = false
+    setFly(false)
+    followTarget = nil
+    mainGui:Destroy()
+    for _, w in pairs(groupWindows) do
+        if w and w.gui then w.gui:Destroy() end
+    end
+end)
+
+local sidebar = registerTopBar(Instance.new("Frame"))
+sidebar.Size = UDim2.new(0, 122, 1, -46)
+sidebar.Position = UDim2.new(0, 6, 0, 42)
+sidebar.BackgroundColor3 = ACTIVE_THEME.TopBar
+sidebar.BorderSizePixel = 0
+sidebar.Parent = mainFrame
+Instance.new("UICorner", sidebar).CornerRadius = UDim.new(0, 8)
+local sideLayout = Instance.new("UIListLayout")
+sideLayout.Padding = UDim.new(0, 4)
+sideLayout.Parent = sidebar
+
+local contentArea = registerTopBar(Instance.new("Frame"))
+contentArea.Size = UDim2.new(1, -138, 1, -46)
+contentArea.Position = UDim2.new(0, 132, 0, 42)
+contentArea.BackgroundColor3 = ACTIVE_THEME.TopBar
+contentArea.BorderSizePixel = 0
+contentArea.Parent = mainFrame
+Instance.new("UICorner", contentArea).CornerRadius = UDim.new(0, 8)
+
+local function createPage(name)
+    local sf = Instance.new("ScrollingFrame")
+    sf.Name = "Page_" .. name
+    sf.Size = UDim2.new(1, -10, 1, -10)
+    sf.Position = UDim2.new(0, 5, 0, 5)
+    sf.BackgroundTransparency = 1
+    sf.ScrollBarThickness = 3
+    sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    sf.CanvasSize = UDim2.new(0, 0, 0, 0)
+    sf.Visible = false
+    sf.Parent = contentArea
+    local ll = Instance.new("UIListLayout")
+    ll.Padding = UDim.new(0, 5)
+    ll.Parent = sf
+    pages[name] = sf
+    return sf
+end
+
+local function addPageButton(parentPage, text, callback)
+    local btn = registerButton(Instance.new("TextButton"))
+    btn.Size = UDim2.new(1, -4, 0, 29)
+    btn.BackgroundColor3 = ACTIVE_THEME.ButtonBg
+    btn.Text = text
+    btn.TextColor3 = ACTIVE_THEME.TextLight
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 11
+    btn.Parent = parentPage
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    btn.MouseButton1Click:Connect(function()
+        local res = callback(btn)
+        if type(res) == "string" then btn.Text = res end
+    end)
+    return btn
+end
+
+local p99 = createPage("99 Gece")
+local pGames = createPage("32 Oyun")
+local pDetail = createPage("Detay")
+local pWins = createPage("Pencereler")
+local pKill = createPage("Kill Aim")
+local pTroll = createPage("Troll")
+local pPlayers = createPage("Oyuncular")
+local pThemes = createPage("10 Tema")
+p99.Visible = true
+
+local function createTab(tabName, isDefault)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 28)
+    btn.BackgroundColor3 = isDefault and ACTIVE_THEME.Accent or ACTIVE_THEME.ButtonBg
+    btn.Text = tabName
+    btn.TextColor3 = isDefault and ACTIVE_THEME.TextDark or ACTIVE_THEME.TextLight
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 11
+    btn.Parent = sidebar
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    tabButtons[tabName] = btn
+
+    btn.MouseButton1Click:Connect(function()
+        activeTabName = tabName
+        for _, pg in pairs(pages) do pg.Visible = false end
+        if pages[tabName] then pages[tabName].Visible = true end
+        applyThemeByIndex(currentThemeIndex)
+    end)
+end
+
+for _, tName in ipairs({"99 Gece", "32 Oyun", "Pencereler", "Kill Aim", "Troll", "Oyuncular", "10 Tema"}) do
+    createTab(tName, tName == "99 Gece")
+end
+
+local wVoid = createGroupWindow("Void99", "🌌 99 GECE VOID BRING", UDim2.new(0.26, 0, 0.12, 0), false)
+local wKill = createGroupWindow("KillAim", "⚔️ KILL AIM PANEL", UDim2.new(0.01, 0, 0.12, 0), false)
+local wTroll = createGroupWindow("Troll", "🎭 TROLL PANEL", UDim2.new(0.76, 0, 0.12, 0), false)
+local wMove = createGroupWindow("Movement", "⚡ HAREKET PANEL", UDim2.new(0.01, 0, 0.52, 0), false)
+local wVisual = createGroupWindow("Visual", "👁️ GÖRSEL PANEL", UDim2.new(0.76, 0, 0.52, 0), false)
+
+addPageButton(p99, "🌌 99 GECE HER ŞEYİ YANINA ÇEK", function() return bringAll99ForestStuff(false) end)
+addPageButton(p99, "🔥 99 GECE KAMP ATEŞİNE ÇEK", function() return bringAll99ForestStuff(true) end)
+addPageButton(p99, "🪵 Odun & Scrap Çek", function() return bringItemsByKeywords({"log", "wood", "scrap", "metal", "coal"}, false, "Odun/Scrap") end)
+addPageButton(p99, "🍖 Yiyecek & Sandık Çek", function() return bringItemsByKeywords({"meat", "berry", "carrot", "chest", "sack"}, false, "Yiyecek/Sandık") end)
+addPageButton(p99, "🔄 99 Gece Oto-Bring Aç/Kapat", function()
+    autoBring99Enabled = not autoBring99Enabled
+    return "🔄 Oto-Bring: " .. (autoBring99Enabled and "AÇIK" or "KAPALI")
+end)
+
+for _, item in ipairs({
+    {"🌌 Bring All (Yanına)", function() return bringAll99ForestStuff(false) end},
+    {"🔥 Bring -> Kamp", function() return bringAll99ForestStuff(true) end},
+    {"🔄 Oto-Bring", function() autoBring99Enabled = not autoBring99Enabled; return "Oto: " .. (autoBring99Enabled and "AÇIK" or "KAPALI") end}
+}) do
+    wVoid.addButton(item[1], item[2])
+end
+
+for _, gInfo in ipairs(GAMES_DATA) do
+    addPageButton(pGames, string.format("%02d. %s %s [40]", gInfo.id, gInfo.tag, gInfo.name), function()
+        if gInfo.id == 1 and openBrookhavenLyra then
+            openBrookhavenLyra()
+        elseif gInfo.id == 8 then
+            wVoid.open()
+        end
+        for _, ch in ipairs(pDetail:GetChildren()) do
+            if not ch:IsA("UIListLayout") then ch:Destroy() end
+        end
+        addPageButton(pDetail, "⬅️ 32 Oyun Listesine Dön", function()
+            pDetail.Visible = false
+            pGames.Visible = true
+        end)
+        for _, act in ipairs(build40FeaturesForGame(gInfo)) do
+            addPageButton(pDetail, act[1], function(btn)
+                local res = act[2]()
+                if type(res) == "string" then btn.Text = res end
+            end)
+        end
+        pGames.Visible = false
+        pDetail.Visible = true
+    end)
+end
+
+for key, win in pairs(groupWindows) do
+    addPageButton(pWins, "🪟 Pencere Aç: " .. key, function()
+        win.open()
+        return "✅ Açıldı: " .. key
+    end)
+end
+
+local killItems = {
+    {"🎯 Aim Kilit", function() killAimLockEnabled = not killAimLockEnabled; return "🎯 Kilit: " .. (killAimLockEnabled and "AÇIK" or "KAPALI") end},
+    {"🌪️ Aim Orbit", function() killAimOrbitEnabled = not killAimOrbitEnabled; return "🌪️ Orbit: " .. (killAimOrbitEnabled and "AÇIK" or "KAPALI") end},
+    {"⚔️ Tek Vuruş", function() return executeInstantStrike(getClosestPlayer()) end},
+    {"🖱️ Oto-Vuruş", function() killAimAutoClickEnabled = not killAimAutoClickEnabled; return "🖱️ Oto-Vuruş: " .. (killAimAutoClickEnabled and "AÇIK" or "KAPALI") end}
+}
+for _, item in ipairs(killItems) do
+    addPageButton(pKill, item[1], item[2])
+    wKill.addButton(item[1], item[2])
+end
+
+local trollItems = {
+    {"🌀 SpinBot", function() spinBotEnabled = not spinBotEnabled; return "🌀 SpinBot: " .. (spinBotEnabled and "AÇIK" or "KAPALI") end},
+    {"🚀 Turbo Spin", function() trollSpinBurstEnabled = not trollSpinBurstEnabled; return "🚀 Turbo: " .. (trollSpinBurstEnabled and "AÇIK" or "KAPALI") end},
+    {"💥 Fling", doFlingImpulse},
+    {"🦘 Mega Şok", doMegaShockJump},
+    {"🧱 Bariyer", spawnTempBarrier},
+    {"🪐 Kaos Orbit", function() trollOrbitChaosEnabled = not trollOrbitChaosEnabled; return "🪐 Kaos: " .. (trollOrbitChaosEnabled and "AÇIK" or "KAPALI") end},
+    {"🌈 Disko", function() trollDiscoLightingEnabled = not trollDiscoLightingEnabled; return "🌈 Disko: " .. (trollDiscoLightingEnabled and "AÇIK" or "KAPALI") end},
+    {"🎥 Sarsıntı", doScreenShakePulse}
+}
+for _, item in ipairs(trollItems) do
+    addPageButton(pTroll, item[1], item[2])
+    wTroll.addButton(item[1], item[2])
+end
+
+for _, item in ipairs({
+    {"⚡ Hız 50", function() setSpeed(50); return "⚡ Hız 50" end},
+    {"🦘 Jump 80", function() setJump(80); return "🦘 Jump 80" end},
+    {"🕊️ Fly", function() return setFly(not flyEnabled) end},
+    {"🌀 Noclip", function() noclipEnabled = not noclipEnabled; return "🌀 Noclip: " .. (noclipEnabled and "AÇIK" or "KAPALI") end}
+}) do
+    wMove.addButton(item[1], item[2])
+end
+
+for _, item in ipairs({
+    {"👁️ ESP", toggleESP},
+    {"📦 Hitbox Kutu", toggleHitboxVisual},
+    {"☀️ FullBright", setFullBright},
+    {"🌙 Gece Modu", setNightAtmosphere}
+}) do
+    wVisual.addButton(item[1], item[2])
+end
+
+local function refreshPlayersList()
+    for _, ch in ipairs(pPlayers:GetChildren()) do
+        if not ch:IsA("UIListLayout") then ch:Destroy() end
+    end
+    addPageButton(pPlayers, "🔄 Oyuncu Listesini Yenile", function()
+        refreshPlayersList()
+        return "✅ Liste yenilendi"
+    end)
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer then
+            addPageButton(pPlayers, "🎯 Hedef Seç: " .. plr.DisplayName, function()
+                selectedKillTarget = plr
+                return "🎯 Hedef: " .. plr.DisplayName
+            end)
+            addPageButton(pPlayers, "⚡ Yanına Git: " .. plr.DisplayName, function()
+                if plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                    teleportTo(plr.Character.HumanoidRootPart.CFrame)
+                end
+                return "⚡ Gidildi: " .. plr.DisplayName
+            end)
+        end
+    end
+end
+refreshPlayersList()
+Players.PlayerAdded:Connect(refreshPlayersList)
+Players.PlayerRemoving:Connect(refreshPlayersList)
+
+for idx, th in ipairs(THEMES) do
+    addPageButton(pThemes, "🎨 " .. th.name, function()
+        applyThemeByIndex(idx)
+        return "✅ Aktif: " .. th.name
+    end)
+end
+
+local function launchHubAfterIntro()
+    mainGui.Enabled = true
+    if AUTO_OPEN_ALL_GROUP_WINDOWS then
+        for _, win in pairs(groupWindows) do
+            win.open()
+        end
+    end
+    if FORCE_BROOKHAVEN_LYRA or game.PlaceId == 4924922222 then
+        if openBrookhavenLyra then openBrookhavenLyra() end
+    end
+end
+
+if PLAY_INTRO_10S then
+    local introGui = Instance.new("ScreenGui")
+    introGui.Name = "ZenitsuIntroUI"
+    introGui.ResetOnSpawn = false
+    introGui.IgnoreGuiInset = true
+    introGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    introGui.Parent = CoreGui
+
+    local darkBg = Instance.new("Frame")
+    darkBg.Size = UDim2.new(1, 0, 1, 0)
+    darkBg.BackgroundColor3 = Color3.fromRGB(6, 7, 11)
+    darkBg.BorderSizePixel = 0
+    darkBg.Parent = introGui
+
+    local flashOverlay = Instance.new("Frame")
+    flashOverlay.Size = UDim2.new(1, 0, 1, 0)
+    flashOverlay.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    flashOverlay.BackgroundTransparency = 1
+    flashOverlay.BorderSizePixel = 0
+    flashOverlay.ZIndex = 2
+    flashOverlay.Parent = introGui
+
+    local boltLine = Instance.new("Frame")
+    boltLine.Size = UDim2.new(0, 6, 1.2, 0)
+    boltLine.Position = UDim2.new(0.5, -3, -0.1, 0)
+    boltLine.Rotation = 16
+    boltLine.BackgroundColor3 = Color3.fromRGB(252, 200, 30)
+    boltLine.BackgroundTransparency = 1
+    boltLine.BorderSizePixel = 0
+    boltLine.ZIndex = 3
+    boltLine.Parent = introGui
+
+    local zenitsuTitle = Instance.new("TextLabel")
+    zenitsuTitle.Size = UDim2.new(1, 0, 0, 56)
+    zenitsuTitle.Position = UDim2.new(0, 0, 0.37, 0)
+    zenitsuTitle.BackgroundTransparency = 1
+    zenitsuTitle.Text = "⚡ ZENITSU HUB"
+    zenitsuTitle.TextColor3 = Color3.fromRGB(252, 200, 30)
+    zenitsuTitle.TextTransparency = 1
+    zenitsuTitle.Font = Enum.Font.GothamBlack
+    zenitsuTitle.TextSize = 36
+    zenitsuTitle.ZIndex = 5
+    zenitsuTitle.Parent = introGui
+
+    local authorTitle = Instance.new("TextLabel")
+    authorTitle.Size = UDim2.new(1, 0, 0, 28)
+    authorTitle.Position = UDim2.new(0, 0, 0.49, 0)
+    authorTitle.BackgroundTransparency = 1
+    authorTitle.Text = "Yapımcı: voidla4"
+    authorTitle.TextColor3 = Color3.fromRGB(245, 245, 255)
+    authorTitle.TextTransparency = 1
+    authorTitle.Font = Enum.Font.GothamBold
+    authorTitle.TextSize = 18
+    authorTitle.ZIndex = 5
+    authorTitle.Parent = introGui
+
+    local countdownLabel = Instance.new("TextLabel")
+    countdownLabel.Size = UDim2.new(1, 0, 0, 28)
+    countdownLabel.Position = UDim2.new(0, 0, 0.70, 0)
+    countdownLabel.BackgroundTransparency = 1
+    countdownLabel.Text = "⚡ ŞİMŞEK FIRTINASI... 10s"
+    countdownLabel.TextColor3 = Color3.fromRGB(252, 200, 30)
+    countdownLabel.Font = Enum.Font.GothamBold
+    countdownLabel.TextSize = 14
+    countdownLabel.ZIndex = 5
+    countdownLabel.Parent = introGui
+
+    task.spawn(function()
+        local startTime = os.clock()
+        local origBrightness = Lighting.Brightness
+
+        while (os.clock() - startTime) < 10 do
+            local elapsed = os.clock() - startTime
+            local rem = math.max(0, math.ceil(10 - elapsed))
+            countdownLabel.Text = "⚡ ŞİMŞEK FIRTINASI... " .. tostring(rem) .. "s"
+
+            if math.random() < 0.38 then
+                flashOverlay.BackgroundTransparency = 0.42
+                boltLine.BackgroundTransparency = 0.08
+                boltLine.Position = UDim2.new(math.random(25, 75) / 100, 0, -0.1, 0)
+                Lighting.Brightness = 5.5
+                task.delay(0.08, function()
+                    if flashOverlay and flashOverlay.Parent then flashOverlay.BackgroundTransparency = 1 end
+                    if boltLine and boltLine.Parent then boltLine.BackgroundTransparency = 1 end
+                    Lighting.Brightness = origBrightness
+                end)
+            end
+
+            if elapsed >= 8 and zenitsuTitle.TextTransparency > 0 then
+                TweenService:Create(zenitsuTitle, TweenInfo.new(0.45), {TextTransparency = 0}):Play()
+                TweenService:Create(authorTitle, TweenInfo.new(0.45), {TextTransparency = 0}):Play()
+            end
+
+            task.wait(0.12)
+        end
+
+        Lighting.Brightness = origBrightness
+        if introGui and introGui.Parent then introGui:Destroy() end
+        launchHubAfterIntro()
+    end)
+else
+    launchHubAfterIntro()
+end
+]]
+
+if _G.ZenitsuParts[1] and _G.ZenitsuParts[2] and _G.ZenitsuParts[3] then
+    local fullSource = _G.ZenitsuParts[1] .. "\n" .. _G.ZenitsuParts[2] .. "\n" .. _G.ZenitsuParts[3]
+    local fn, compileErr = loadstring(fullSource)
+    if fn then
+        fn()
+    else
+        warn("Zenitsu Derleme Hatası: " .. tostring(compileErr))
+    end
+else
+    print("Parça 3 yüklendi. Eksik parçaları (1 ve 2) de çalıştır.")
+end
